@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIG D&amp;A 출장 관리 규정 대시보드</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --panel-soft: #eef3f8;
+      --ink: #16202f;
+      --muted: #627184;
+      --line: #d8e0ea;
+      --blue: #275f9f;
+      --green: #28745c;
+      --amber: #9a6416;
+      --red: #a53a3a;
+      --shadow: 0 16px 36px rgba(30, 45, 70, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Malgun Gothic", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #122033;
+      color: #fff;
+      border-bottom: 4px solid #4b8ac4;
+    }
+
+    .topbar-inner {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #aebdd0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .doc-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f7fbff;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 42px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .meta-item,
+    .panel,
+    .metric,
+    .rule-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-item {
+      padding: 12px;
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .value {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 132px;
+      padding: 14px;
+      box-shadow: none;
+    }
+
+    .metric strong {
+      display: block;
+      margin: 8px 0 6px;
+      font-size: 17px;
+    }
+
+    .metric p,
+    .rule-card p,
+    .notice p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .marker {
+      width: 32px;
+      height: 32px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 900;
+      background: var(--blue);
+    }
+
+    .marker.green {
+      background: var(--green);
+    }
+
+    .marker.amber {
+      background: var(--amber);
+    }
+
+    .marker.red {
+      background: var(--red);
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--blue);
+      border-radius: 5px;
+      position: relative;
+      margin-top: 2px;
+    }
+
+    .checkbox::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 7px;
+      height: 12px;
+      border: solid var(--blue);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .check-row b {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .check-row span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rule-card {
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .rule-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .rule-card ul,
+    .notice ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .search-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--ink);
+      font: inherit;
+      background: #fff;
+    }
+
+    .quick-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quick-item {
+      display: block;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfe;
+    }
+
+    .quick-item b {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 14px;
+    }
+
+    .quick-item span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .notice {
+      border-left: 4px solid var(--red);
+      background: #fff7f7;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .notice.amber {
+      border-left-color: var(--amber);
+      background: #fff9ee;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .timeline-step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .step-no {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--panel-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .timeline-step b {
+      display: block;
+    }
+
+    .timeline-step span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .empty {
+      display: none;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 8px 0;
+    }
+
+    footer {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      .topbar-inner,
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .doc-status {
+        justify-content: flex-start;
+      }
+
+      .meta-grid,
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      main,
+      .topbar-inner,
+      footer {
+        width: min(100% - 24px, 1180px);
+      }
+
+      .meta-grid,
+      .summary-grid,
+      .rule-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pill {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <p class="eyebrow">사내 규정 조회 대시보드</p>
+          <h1>LIG D&amp;A 출장 관리 규정</h1>
+        </div>
+        <div class="doc-status" aria-label="문서 상태">
+          <span class="pill">문서번호 LIG-DNA-HR-2025-003</span>
+          <span class="pill">버전 v3.2</span>
+          <span class="pill">보안등급 사내</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="meta-grid" aria-label="문서 메타 정보">
+        <div class="meta-item">
+          <span class="label">제정일</span>
+          <span class="value">2023년 1월 1일</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">최종 개정일</span>
+          <span class="value">2025년 3월 1일</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">적용일</span>
+          <span class="value">2025년 4월 1일</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">관리 부서</span>
+          <span class="value">경영지원본부 인재개발팀</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">적용 대상</span>
+          <span class="value">전 임직원</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">문서 범위</span>
+          <span class="value">출장 경비 기준</span>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <div>
+          <section class="panel" aria-labelledby="summary-title">
+            <h2 class="section-title" id="summary-title">핵심 요약</h2>
+            <div class="summary-grid">
+              <article class="metric">
+                <span class="marker">1</span>
+                <strong>적용 대상</strong>
+                <p>회사에 재직 중인 모든 정규직·계약직 임직원에게 적용합니다.</p>
+              </article>
+              <article class="metric">
+                <span class="marker green">2</span>
+                <strong>출장 원칙</strong>
+                <p>업무상 반드시 필요한 경우에 한해 최소 인원으로 수행합니다.</p>
+              </article>
+              <article class="metric">
+                <span class="marker amber">3</span>
+                <strong>집행 기준</strong>
+                <p>교통비, 숙박비, 식비, 일비 등은 실비 정신과 규정 한도를 따릅니다.</p>
+              </article>
+              <article class="metric">
+                <span class="marker red">4</span>
+                <strong>결제 원칙</strong>
+                <p>출장비 집행은 법인카드 사용을 원칙으로 하며 예외 사용은 정산합니다.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="checklist-title">
+            <h2 class="section-title" id="checklist-title">출장 전 체크리스트</h2>
+            <div class="checklist">
+              <div class="check-row">
+                <span class="checkbox" aria-hidden="true"></span>
+                <div>
+                  <b>업무 목적과 필요성이 명확한가?</b>
+                  <span>출장은 업무상 반드시 필요한 경우에 한해 실시합니다.</span>
+                </div>
+              </div>
+              <div class="check-row">
+                <span class="checkbox" aria-hidden="true"></span>
+                <div>
+                  <b>출장 인원이 최소화되어 있는가?</b>
+                  <span>동일 목적의 중복 이동과 불필요한 동행을 줄입니다.</span>
+                </div>
+              </div>
+              <div class="check-row">
+                <span class="checkbox" aria-hidden="true"></span>
+                <div>
+                  <b>법인카드 사용이 가능한가?</b>
+                  <span>불가피한 개인카드 또는 현금 사용은 증빙을 갖춰 사후 정산합니다.</span>
+                </div>
+              </div>
+              <div class="check-row">
+                <span class="checkbox" aria-hidden="true"></span>
+                <div>
+                  <b>규정 한도를 초과하지 않는가?</b>
+                  <span>규정 한도 초과 경비는 원칙적으로 지급하지 않습니다.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="rules-title">
+            <h2 class="section-title" id="rules-title">규정 섹션 탐색</h2>
+            <div class="rule-grid">
+              <article class="rule-card">
+                <h3>제1조 목적</h3>
+                <p>출장 경비의 합리적 운용과 업무 효율성 확보를 위해 교통비, 숙박비, 식비, 일비 등의 집행 기준과 절차를 정합니다.</p>
+              </article>
+              <article class="rule-card">
+                <h3>제2조 적용 범위</h3>
+                <p>정규직·계약직 임직원을 기본 대상으로 하며 파견 근로자, 자문위원, 인턴은 별도 계약 또는 운영 지침을 우선합니다.</p>
+              </article>
+              <article class="rule-card">
+                <h3>제3조 용어 정의</h3>
+                <ul>
+                  <li>국내 출장: 대한민국 영토 내 출장</li>
+                  <li>해외 출장: 대한민국 영토 외 국가 출장</li>
+                  <li>정산: 실제 사용 경비와 선지급금 차액 조정</li>
+                </ul>
+              </article>
+              <article class="rule-card">
+                <h3>제4조 출장 원칙</h3>
+                <ul>
+                  <li>필요한 경우에 한해 최소 인원 실시</li>
+                  <li>실비 정신에 따른 경비 집행</li>
+                  <li>법인카드 사용 원칙</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <aside>
+          <section class="panel" aria-labelledby="quick-title">
+            <h2 class="section-title" id="quick-title">빠른 찾기</h2>
+            <div class="search-box">
+              <input id="quickSearch" type="search" placeholder="예: 법인카드, 정산, 적용 범위" aria-label="규정 검색어">
+              <div class="quick-list" id="quickList">
+                <span class="quick-item" data-keywords="출장 업무 목적 사업장 외 지역">
+                  <b>출장</b>
+                  <span>업무 목적으로 소속 사업장 외 지역에서 업무를 수행하는 행위</span>
+                </span>
+                <span class="quick-item" data-keywords="출장비 교통비 숙박비 일비 식비 비용">
+                  <b>출장비</b>
+                  <span>교통비, 숙박비, 일비, 식비 및 기타 업무 관련 비용의 총칭</span>
+                </span>
+                <span class="quick-item" data-keywords="일비 개인 잡비 시내 교통 통신 정액">
+                  <b>일비</b>
+                  <span>출장 기간 중 개인 잡비를 위해 지급하는 정액 비용</span>
+                </span>
+                <span class="quick-item" data-keywords="정산 선지급금 차액 조정 증빙">
+                  <b>정산</b>
+                  <span>출장 완료 후 실제 사용 경비와 선지급금의 차액 조정</span>
+                </span>
+                <span class="quick-item" data-keywords="법인카드 개인카드 현금 원칙">
+                  <b>법인카드</b>
+                  <span>출장비 집행 시 우선 사용하는 결제 수단</span>
+                </span>
+              </div>
+              <div class="empty" id="emptyState">일치하는 항목이 없습니다.</div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="risk-title">
+            <h2 class="section-title" id="risk-title">주의 및 리스크</h2>
+            <div class="notice">
+              <p><b>부정 청구 금지</b></p>
+              <p>출장비 부정 청구는 사내 징계 규정에 따라 처리되며 관련 법규에 따른 형사 고발 대상이 될 수 있습니다.</p>
+            </div>
+            <div class="notice amber">
+              <p><b>한도 초과 경비</b></p>
+              <p>규정 한도를 초과하는 경비는 지급하지 않는 것을 원칙으로 합니다.</p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="flow-title">
+            <h2 class="section-title" id="flow-title">업무 흐름</h2>
+            <div class="timeline">
+              <div class="timeline-step">
+                <span class="step-no">1</span>
+                <div>
+                  <b>출장 필요성 확인</b>
+                  <span>업무 목적, 대상 지역, 인원 범위를 확인합니다.</span>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <span class="step-no">2</span>
+                <div>
+                  <b>경비 기준 확인</b>
+                  <span>교통비, 숙박비, 식비, 일비의 집행 기준을 확인합니다.</span>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <span class="step-no">3</span>
+                <div>
+                  <b>법인카드 집행</b>
+                  <span>원칙적으로 법인카드를 사용하고 예외 사용 시 증빙을 보관합니다.</span>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <span class="step-no">4</span>
+                <div>
+                  <b>출장 후 정산</b>
+                  <span>실제 사용 경비를 확인하고 선지급금과의 차액을 조정합니다.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer>
+      본 화면은 제공된 "LIG D&amp;A 출장 관리 규정" 문서를 기준으로 만든 조회용 대시보드입니다.
+    </footer>
+  </div>
+
+  <script>
+    const search = document.querySelector("#quickSearch");
+    const items = Array.from(document.querySelectorAll(".quick-item"));
+    const empty = document.querySelector("#emptyState");
+
+    search.addEventListener("input", () => {
+      const query = search.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      items.forEach((item) => {
+        const text = `${item.textContent} ${item.dataset.keywords}`.toLowerCase();
+        const visible = query === "" || text.includes(query);
+        item.style.display = visible ? "block" : "none";
+        if (visible) visibleCount += 1;
+      });
+
+      empty.style.display = visibleCount === 0 ? "block" : "none";
+    });
+  </script>
+</body>
+</html>
